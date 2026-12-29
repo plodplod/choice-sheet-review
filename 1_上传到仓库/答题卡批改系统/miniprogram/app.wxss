@@ -1,0 +1,11 @@
+page { background: #f5f7fa; font-size: 28rpx; }
+.btn {
+  background: #1f6feb; color: #fff; border-radius: 12rpx;
+  padding: 20rpx 0; text-align: center; margin: 20rpx 30rpx;
+}
+.btn.ghost { background: #fff; color: #1f6feb; border: 1rpx solid #1f6feb; }
+.card {
+  background: #fff; border-radius: 16rpx; margin: 20rpx 30rpx;
+  padding: 30rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,.06);
+}
+.title { font-size: 34rpx; font-weight: 600; margin-bottom: 16rpx; }

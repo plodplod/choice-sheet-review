@@ -1,0 +1,5 @@
+.meta { color: #888; font-size: 24rpx; }
+.stats { display: flex; gap: 30rpx; }
+.stat { display: flex; flex-direction: column; align-items: center; }
+.num { font-size: 40rpx; font-weight: 700; color: #1f6feb; }
+.lbl { font-size: 22rpx; color: #888; }

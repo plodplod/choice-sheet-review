@@ -1,0 +1,28 @@
+<view class="card" wx:if="{{templates.length}}">
+  <view class="title">选择题模板</view>
+  <view class="tpls">
+    <view wx:for="{{templates}}" wx:key="id"
+      class="tpl {{item.id === tid ? 'on' : ''}}"
+      bindtap="pickTemplate" data-id="{{item.id}}">{{item.name}}</view>
+  </view>
+  <view class="tip">答题卡固定为打印 PDF，模板由 PDF 自动提取；这里只需设置每题正确选项和分值</view>
+</view>
+
+<view class="card" wx:if="{{!templates.length && loaded}}">
+  暂无模板：请先运行 tools/pdf2template.py 从答题卡 PDF 提取选择题矩阵模板
+</view>
+
+<view class="card" wx:if="{{questions.length}}">
+  <view class="qhead">{{name}}（共 {{questions.length}} 题）</view>
+  <view class="q" wx:for="{{questions}}" wx:for-index="qi" wx:for-item="item" wx:key="qid">
+    <text class="qid">{{item.qid}}</text>
+    <view class="opts">
+      <view wx:for="{{item.labels}}" wx:for-item="lb" wx:key="label"
+        class="opt {{lb.checked ? 'on' : ''}}"
+        bindtap="toggle" data-qi="{{qi}}" data-label="{{lb.label}}">{{lb.label}}</view>
+    </view>
+    <input class="score" type="digit" value="{{item.score}}" bindinput="inScore" data-qi="{{qi}}"/>
+  </view>
+</view>
+
+<view class="btn" wx:if="{{questions.length}}" bindtap="save">{{saving ? "保存中..." : "保存参考答案"}}</view>

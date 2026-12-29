@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三拍核验 · N001–N008</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#16324a;font:16px/1.65 "Microsoft Yahei",sans-serif}
+main{max-width:1180px;margin:auto;padding:22px}h1{font-size:27px;margin:0}h2{margin:4px 0 16px;font-size:24px}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid #ccd8dd;padding-bottom:14px}small,p{color:#536a7b}p{margin:8px 0 16px;font-size:14px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d5df;padding:7px 13px;border-radius:8px}
+button{cursor:pointer}button:hover{border-color:#086d62;background:#eefaf7;color:#065a51}
+.on,.action{background:#006b60;color:white;border-color:#006b60}
+article{background:white;border-radius:14px;padding:22px;margin:16px 0;border:1px solid #dce5e8}
+.pics{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pics div{background:#f4f7f8;padding:8px;border-radius:6px;text-align:center}
+img{width:100%;display:block;cursor:zoom-in;margin:10px 0;object-fit:contain;height:90px}
+#actions,#tags{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 20px}#actions button{font-weight:bold;min-width:54px}
+#status{color:#006b60;font-weight:bold}#hint{background:#fdf5e5;padding:12px;border-radius:6px;color:#79430a}
+progress{accent-color:#006b60;width:160px}#grid{display:flex;gap:5px;flex-wrap:wrap;max-height:170px;overflow:auto}#grid button{font-size:13px;padding:4px 8px}button.done{background:#d9eee7;color:#075f54}#grid button.on{background:#193e60;color:white}
+@media(max-width:740px){.pics{display:block}img{height:68px;margin:0}main{padding:10px}article{padding:14px}}
+</style>
+<main><header><h1>英语卡三拍核验</h1><div><progress id="progress" max="480"></progress> <span id="status"></span></div>
+<div><input id="who" placeholder="核验人姓名或代号" size="16" maxlength="30"> <button id="export">导出核验表</button></div></header>
+<p>同一题只需标一次。先核对可能影响分数的题，再检查存疑和其余题目。核验以纸面为准。此页仅在本机保存，请及时导出，换浏览器前请先备份。</p>
+<nav><select id="mode"></select><select id="card"></select><span id="counter"></span><label><input type="checkbox" id="reveal">显示机判与 AI 初读</label></nav>
+<article><div class="line"><h2 id="title"></h2><span id="state"></span></div>
+<div class="pics" id="pics"></div><p>点击图片查看大图。只选能辨认的笔迹，多涂可点多个选项。无法确认时请跳过，对照原卷再判。</p>
+<div id="hint" hidden></div>
+<strong>实际作答</strong><div id="actions"></div>
+<strong>笔迹类型</strong><div id="tags"></div>
+<div class="line"><button id="prev">上一题</button><button id="next">跳过</button><button id="save" class="action">确认并继续</button></div></article>
+<div id="grid"></div><p id="totals"></p>
+<dialog id="zoom"><img id="big" style="height:auto;width:min(78vw,980px);cursor:zoom-out"><button onclick="this.parentNode.close()">关闭</button></dialog>
+</main>
+<script>
+const all=/*DATA*/, $=id=>document.getElementById(id), key=t=>t.card+' '+t.q;
+const filters=[t=>t.priority,t=>t.pending.some(Boolean)||t.diff,t=>true], types=['正常','浅涂','出框','多涂','漏涂','擦不净'];
+const storeKey='n001-n008-review-v1'; let saved={},list=[],idx=0,marks=[],kind='';
+try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch(e){alert('请注意，浏览器无法自动保存进度。请及时导出。')}
+function btn(holder,s,fn,cl=''){let b=document.createElement('button');b.textContent=s;b.onclick=fn;b.className=cl;$(holder).append(b);return b}
+function reset(){list=all.filter(t=>filters[+$('mode').value](t)&&(!$('card').value||t.card===$('card').value));idx=Math.max(0,list.findIndex(t=>!saved[key(t)]));show()}
+function controls(){
+ const t=list[idx];$('actions').replaceChildren();$('tags').replaceChildren();
+ for(let s of [...t.labels,'空'])btn('actions',s,()=>{
+  if(s==='空')marks=['空'];else{marks=marks.filter(c=>c!=='空');if(marks.includes(s))marks=marks.filter(c=>c!==s);else marks.push(s);marks.sort()}
+  kind=marks[0]==='空'?'漏涂':marks.length>1?'多涂':'正常';controls()
+ },marks.includes(s)?'on':'');
+ for(let s of types)btn('tags',s,()=>{kind=s;if(s==='漏涂')marks=['空'];controls()},kind===s?'on':'');
+}
+function hint(){let t=list[idx];$('hint').hidden=!$('reveal').checked;
+ $('hint').textContent='三拍机判 '+t.selected.map((s,i)=>s+(t.pending[i]?'（存疑）':'')).join(' / ')+'　AI 初读 '+t.guess+'（'+t.reason+'）　参考答案 '+t.key}
+function show(){
+ const t=list[idx],v=saved[key(t)];marks=v?v.marks.slice():[];kind=v?v.kind:'';
+ $('title').textContent=key(t)+'　'+t.score+' 分';$('state').textContent=v?'已核验 · '+v.who:'待核验';
+ $('counter').textContent=(idx+1)+' / '+list.length+'　此组已核 '+list.filter(a=>saved[key(a)]).length;
+ $('progress').value=Object.keys(saved).length;$('status').textContent=Object.keys(saved).length+' / 480';
+ $('pics').replaceChildren();t.imgs.forEach((data,i)=>{let d=document.createElement('div');d.textContent=['第一拍','第二拍','第三拍'][i];let im=new Image();im.src='data:image/jpeg;base64,'+data;
+ im.onclick=()=>{$('big').src=im.src;$('zoom').showModal()};d.append(im);$('pics').append(d)});
+ $('grid').replaceChildren();list.forEach((a,j)=>btn('grid',key(a),()=>{idx=j;show()},j===idx?'on':saved[key(a)]?'done':''));
+ $('totals').textContent=[...new Set(all.map(a=>a.card))].map(c=>{const done=all.filter(a=>a.card===c&&saved[key(a)]);return c+' '+(done.length===60?done.reduce((s,a)=>s+saved[key(a)].got,0)+'分':done.length+'/60')}).join('　');
+ controls();hint()
+}
+$('save').onclick=()=>{let t=list[idx],who=$('who').value.trim();
+ if(!who||/^[=+@-]|[,\n\r"]/.test(who))return alert('请先填写姓名或简短代号');
+ if(!kind||(!marks.length&&kind!=='擦不净'))return alert('请选择实际作答和笔迹类型');
+ if(kind!=='擦不净'&&((kind==='多涂')!==(marks.length>1)||(kind==='漏涂')!==(marks[0]==='空')))return alert('选项和笔迹类型不一致，请核对');
+ const got=marks.join('')===t.key&&kind!=='擦不净'?t.score:0;
+ saved[key(t)]={who,marks:marks.slice(),kind,got};try{localStorage.setItem(storeKey,JSON.stringify(saved))}catch(e){alert('请导出文件保存本次进度')}
+ let j=list.findIndex((a,k)=>k>idx&&!saved[key(a)]);if(j<0)j=list.findIndex(a=>!saved[key(a)]);
+ if(j>=0)idx=j;else alert('本组已完成。可切换到其他组或导出核验表。');show()};
+$('export').onclick=()=>{const rows=[['实体卡编号','照片编号','题号','实际作答','异常类型','应得分','核验人','复议结果']];
+ for(const t of all){let v=saved[key(t)];if(v)rows.push([t.card,'01/02/03',t.q,v.marks.join('')||'擦不净',v.kind,v.got,v.who,''])}
+ if(rows.length===1)return alert('还没有已确认的题目');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='N001_N008_人工核验.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('prev').onclick=()=>{idx=(idx+list.length-1)%list.length;show()};$('next').onclick=()=>{idx=(idx+1)%list.length;show()};
+$('big').onclick=()=>$('zoom').close();$('reveal').onchange=hint;
+['优先核对','存疑或作答变化','全部题目'].forEach((s,i)=>$('mode').add(new Option(s+' · '+all.filter(filters[i]).length,i)));
+$('card').add(new Option('全部编号',''));for(const c of new Set(all.map(t=>t.card)))$('card').add(new Option(c,c));
+$('mode').onchange=$('card').onchange=reset;reset()
+</script></html>

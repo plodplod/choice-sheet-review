@@ -1,0 +1,4 @@
+-r requirements-test.txt
+streamlit==1.63.0
+label-studio==1.23.2
+# Training versions and separate PyTorch/Paddle installation notes are in the reproduction guide.

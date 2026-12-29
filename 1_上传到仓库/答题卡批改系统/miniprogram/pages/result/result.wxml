@@ -1,0 +1,87 @@
+<view class="card score-card">
+
+  <view class="sub" wx:if="{{elapsed}}">提交至收到结果 {{elapsed}} ms</view>
+  <view class="title">{{wild ? 'Wild-OMR · 40 题' : '英语选择题'}}</view>
+  <view wx:if="{{result.read_only}}">
+    <view>已读取作答 · 未配置答案</view>
+    <view class="sub">本次不计分。设置参考答案后，重新提交照片即可评分。</view>
+    <view class="btn ghost" bindtap="setKey">设置 40 题答案</view>
+  </view>
+  <block wx:else>
+  <view class="score">{{result.total}}</view>
+  <view class="sub">{{result.pending ? "暂计" : "总分"}} / {{full}}</view>
+  </block>
+  <view class="sub">后端处理 {{latency}}ms　模型 {{modelVersion}}</view>
+</view>
+
+<view wx:if="{{quality.reasons.length}}" class="card pending">
+  <view class="title">拍摄质量提醒</view>
+  <view wx:for="{{quality.reasons}}" wx:key="*this">{{item}}</view>
+  <view class="btn ghost" bindtap="retake">重新拍摄</view>
+</view>
+<view class="card pending" wx:if="{{result.pending}}">
+  <view class="title">待核对 {{result.pending}} 题</view>
+  <view wx:if="{{result.review && !result.read_only}}">暂计 {{result.total}} 分，若存疑题全对可得 {{result.review.upper}} 分。</view>
+  <view wx:if="{{!result.read_only}}" class="hint">存疑题暂计 0 分，分值高的题优先显示。</view>
+  <button class="confirm" bindtap="nextPending">核对 {{result.next}}</button>
+</view>
+<view class="card" wx:elif="{{result.review.confirmed}}">已人工复核 {{result.review.confirmed}} 题，当前没有未决题。</view>
+
+<view class="card">
+  <view class="title">{{result.read_only ? '作答位置 · 橙色待核对' : '批改叠加图 · 绿对 红错 橙待核 蓝改判'}}</view>
+  <image wx:if="{{annotatedUrl}}" bindtap="preview" src="{{annotatedUrl}}" mode="widthFix" class="photo"/>
+  <view class="btn ghost" bindtap="showBoxes">{{fromModel ? '查看模型检测框' : '查看选项定位框'}}</view>
+</view>
+
+<view class="card">
+  <view class="title">逐题详情（点击查看笔迹并复核）</view>
+  <view wx:for="{{result.per_question}}" wx:key="qid"
+    class="q {{item.status}} {{editing === item.qid ? 'editing' : ''}}"
+    bindtap="pick" data-idx="{{index}}">
+    <text class="qid">{{item.qid}}</text>
+    <text class="sel">作答 {{item.display}}</text>
+    <text class="st">{{statusText[item.status] || item.status}}</text>
+    <text wx:if="{{!result.read_only}}" class="got">{{item.got}}</text>
+  </view>
+</view>
+
+<view class="card" wx:if="{{reported}}">
+  <view class="title">反馈已提交</view>
+  <view class="row"><text>错误类型</text><text>{{errorTypeText[errorType]}}</text></view>
+  <view class="row"><text>改正文本</text><text>{{note || "无"}}</text></view>
+  <view class="row"><text>队列状态</text><text>{{statusText2[feedbackStatus] || feedbackStatus}}（优先级 {{priority}}）</text></view>
+  <view class="sub">已保存反馈。训练前仍需审核和标注。</view>
+  <view class="btn ghost" bindtap="reportError">补充复核反馈</view>
+</view>
+
+<view class="btn ghost" bindtap="confirmGrade" wx:if="{{!reported && !result.pending}}">{{confirmed ? '已确认结果正确' : '确认结果正确'}}</view>
+<view class="btn" bindtap="reportError" wx:if="{{!reported}}">识别有误？上报反馈回流</view>
+<view class="btn ghost" wx:if="{{!result.read_only}}" bindtap="exportCsv">导出成绩单 CSV</view>
+
+<view class="mask" wx:if="{{focus}}">
+  <scroll-view scroll-y class="review">
+    <view class="inside">
+      <view class="head">
+        <text>核对 {{focus.q.qid}}</text>
+        <text class="link" bindtap="closeReview">关闭</text>
+      </view>
+      <view class="reason">{{focus.reason}}</view>
+      <image class="strip" wx:if="{{!focus.failed}}" mode="widthFix" src="{{focus.image}}"
+        bindtap="zoomStrip" binderror="stripFailed"/>
+      <view wx:else class="link" bindtap="preview">局部图不可用，查看整卡</view>
+      <view class="hint">按实际笔迹选择，可点多个选项标记多涂。</view>
+      <view class="opts">
+        <view wx:for="{{focus.options}}" wx:key="label" bindtap="chooseMark" data-label="{{item.label}}"
+          class="choice {{item.on ? 'active' : ''}}">{{item.label}}</view>
+      </view>
+      <view class="opts">
+        <view bindtap="chooseMark" data-kind="blank" class="choice {{focus.kind === 'blank' ? 'active' : ''}}">空白</view>
+        <view bindtap="chooseMark" data-kind="erased" class="choice {{focus.kind === 'erased' ? 'active' : ''}}">擦不净</view>
+      </view>
+      <view class="link" wx:if="{{!result.read_only}}" bindtap="toggleKey">{{focus.showKey ? '收起判分依据' : '查看机判与参考答案'}}</view>
+      <view wx:if="{{focus.showKey}}">原机判 {{focus.machine}}　参考 {{focus.answer}}　当前 {{focus.q.got}} 分</view>
+      <button class="confirm" disabled="{{!focus.kind || saving}}" loading="{{saving}}" bindtap="saveMark">{{result.read_only ? '确认作答' : '确认作答并重算'}}</button>
+      <view class="link foot" wx:if="{{!result.read_only}}" bindtap="scoreOnly">只调整分数</view>
+    </view>
+  </scroll-view>
+</view>

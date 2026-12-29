@@ -1,0 +1,15 @@
+<view class="card">
+  <image wx:if="{{photo}}" src="{{photo}}" mode="widthFix" class="photo"/>
+  <view class="tip">{{templateId === "auto" ? "自动识别两种版式。" : ""}}英语卡拍全选择题区四个大圆环，Wild-OMR 拍全整页四角黑方块。压平纸张，靠近对焦，避开反光和浓重阴影。请提醒学生均匀涂满，改选时擦净原选项。浅涂或残迹可能影响判分，提交后请核对存疑题。</view>
+</view>
+<view class="row" wx:if="{{templateId !== 'wild_omr'}}" bindtap="pickModel">
+  <text class="lbl">英语卡模型</text>
+  <text class="val">{{modelName}}</text>
+  <text class="arr">›</text>
+</view>
+<view class="row">
+  <text class="val">压缩上传（试用，长边 2048 像素）</text>
+  <switch checked="{{compress}}" disabled="{{uploading}}" bindchange="toggleCompress"/>
+</view>
+<view class="btn" bindtap="takePhoto">{{photo ? "重新拍摄" : "拍摄答题卡"}}</view>
+<view class="btn" bindtap="submit" wx:if="{{photo}}">{{uploading ? stage : "上传批改"}}</view>

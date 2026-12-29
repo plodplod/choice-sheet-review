@@ -1,0 +1,10 @@
+.qrow { display: flex; align-items: center; margin: 14rpx 0; }
+.qid { width: 70rpx; font-weight: 600; }
+.bar-bg { flex: 1; height: 20rpx; background: #eee; border-radius: 10rpx; margin: 0 16rpx; overflow: hidden; }
+.bar { height: 100%; background: #cf222e; border-radius: 10rpx; }
+.rate { width: 110rpx; text-align: right; font-weight: 600; }
+.rate.hot { color: #cf222e; }
+.cnt { width: 120rpx; text-align: right; color: #888; font-size: 24rpx; }
+.types { width: 100%; color: #bf8700; font-size: 22rpx; margin-top: 4rpx; }
+.qrow { flex-wrap: wrap; }
+.empty, .tip { color: #888; font-size: 24rpx; margin-top: 10rpx; }

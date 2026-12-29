@@ -1,0 +1,15 @@
+<view class="card" wx:for="{{reports}}" wx:key="template_id" wx:for-item="rep">
+  <view class="title">{{rep.name}}（{{rep.records}} 份）</view>
+  <view wx:if="{{!rep.questions.length}}" class="empty">暂无批改记录</view>
+  <view wx:for="{{rep.questions}}" wx:key="qid" wx:for-item="q" class="qrow">
+    <text class="qid">{{q.qid}}</text>
+    <view class="bar-bg">
+      <view class="bar" style="width: {{q.wrong_rate * 100}}%"></view>
+    </view>
+    <text class="rate {{q.wrong_rate >= 0.5 ? 'hot' : ''}}">{{q.wrong_rate * 100}}%</text>
+    <text class="cnt">{{q.wrong}}/{{q.attempts}}</text>
+    <text class="types" wx:if="{{q.typeSummary}}">{{q.typeSummary}}</text>
+  </view>
+  <view class="tip" wx:if="{{rep.top1}}">⭐ 建议重点讲：第 {{rep.top1}} 题</view>
+</view>
+<view wx:if="{{!reports.length}}" class="card">暂无数据，先去批改几张答题卡</view>

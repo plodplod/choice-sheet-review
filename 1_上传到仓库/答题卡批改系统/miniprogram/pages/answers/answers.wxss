@@ -1,0 +1,13 @@
+.tpls { display: flex; flex-wrap: wrap; margin-bottom: 12rpx; }
+.tpl { padding: 10rpx 24rpx; margin: 0 16rpx 16rpx 0; border-radius: 30rpx;
+  background: #f2f4f7; color: #333; font-size: 26rpx; }
+.tpl.on { background: #1f6feb; color: #fff; }
+.tip { color: #888; font-size: 24rpx; }
+.qhead { font-size: 30rpx; font-weight: 600; margin-bottom: 16rpx; }
+.q { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #f0f0f0; }
+.qid { width: 100rpx; color: #555; }
+.opts { flex: 1; display: flex; flex-wrap: wrap; }
+.opt { width: 56rpx; height: 56rpx; line-height: 56rpx; text-align: center;
+  border: 1rpx solid #ccd0d5; border-radius: 50%; margin-right: 14rpx; font-size: 26rpx; }
+.opt.on { background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; }
+.score { width: 72rpx; text-align: center; border-bottom: 1rpx solid #ccd0d5; font-size: 26rpx; }

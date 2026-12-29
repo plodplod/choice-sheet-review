@@ -1,0 +1,21 @@
+<view class="card" bindtap="goScan" data-id="auto">
+  <view class="title">自动识别答题卡</view>
+  <view class="meta">英语 60 题 · Wild-OMR 40 题</view>
+  <view class="btn">拍照或从相册选择</view>
+</view>
+<view class="card" wx:if="{{stats}}">
+  <view class="title">反馈队列统计</view>
+  <view class="stats">
+    <view wx:for="{{statsArr}}" wx:key="k" class="stat">
+      <text class="num">{{item.v}}</text>
+      <text class="lbl">{{item.k}}</text>
+    </view>
+  </view>
+</view>
+<view class="card" wx:for="{{templates}}" wx:key="id" bindtap="goScan" data-id="{{item.id}}">
+  <view class="title">{{item.name}}</view>
+  <view class="meta">题目数：{{item.regions.length}}　ID:{{item.id}}</view>
+</view>
+<view wx:if="{{!templates.length}}" class="card">正在连接服务，连接后也可手动选择模板</view>
+<view class="btn ghost" bindtap="goStats">错题率排行（重点讲题）</view>
+<view class="btn ghost" bindtap="goAnswers">设置参考答案</view>

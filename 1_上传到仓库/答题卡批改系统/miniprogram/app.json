@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/index/index", "pages/answers/answers", "pages/scan/scan", "pages/result/result", "pages/stats/stats"],
+  "window": {
+    "navigationBarBackgroundColor": "#1f6feb",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "答题卡智能批改"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
